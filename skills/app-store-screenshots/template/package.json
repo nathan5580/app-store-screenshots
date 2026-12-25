@@ -5,7 +5,16 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "store:capture": "node tools/store/capture.mjs",
+    "store:render": "node tools/store/render.mjs",
+    "store:preview": "node tools/store/preview.mjs",
+    "test:store": "node --test tools/store/tests/*.test.mjs",
+    "test:editor": "node tools/store/tests/editor.mjs",
+    "store:bundle": "node tools/store/bundle.mjs",
+    "store:gallery": "node tools/store/gallery.mjs",
+    "store:film": "node tools/store/film.mjs",
+    "store:studio": "node tools/store/studio.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.1.0",
@@ -24,19 +33,21 @@
     "html-to-image": "^1.11.11",
     "jszip": "^3.10.1",
     "lucide-react": "^0.460.0",
-    "next": "15.0.3",
-    "react": "19.0.0-rc-66855b96-20241106",
-    "react-dom": "19.0.0-rc-66855b96-20241106",
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
     "react-rnd": "^10.5.3",
+    "sharp": "0.34.5",
     "sonner": "^1.7.0",
     "tailwind-merge": "^2.5.4",
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
     "@types/node": "^22",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
     "autoprefixer": "^10.4.20",
+    "playwright": "1.60.0",
     "postcss": "^8.4.49",
     "tailwindcss": "^3.4.15",
     "typescript": "^5.6.3"

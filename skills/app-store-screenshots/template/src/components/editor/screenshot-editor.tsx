@@ -11,7 +11,9 @@ import {
 } from "@/lib/constants";
 import { detectPlatform, nid } from "@/lib/defaults";
 import { isBuiltInElementId, isTextElementId, textElementKey } from "@/lib/elements";
-import { preloadImages } from "@/lib/image-cache";
+import { img, preloadImages } from "@/lib/image-cache";
+import { checkedPng, decodeImage, exportInputs } from "@/lib/export-checks";
+import { flushSync } from "react-dom";
 import { resolveScreenshot, writeLocalized } from "@/lib/locale";
 import { useProject } from "@/lib/storage";
 import type {
@@ -361,131 +363,84 @@ export function ScreenshotEditor() {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
     });
 
+  const exportLock = React.useRef(false);
+
   async function exportAll() {
-    if (!currentSlides.length) {
-      toast.error("No screens to export");
-      return;
-    }
-
-    const sizes = getExportSizes(state.device, state.orientation);
-    if (!sizes.length) {
-      toast.error("Nothing to export");
-      return;
-    }
-    const locales = state.locales;
-    await preloadImages(assetPaths, { retryFailed: true });
-    await waitForPaint();
-
-    const missingScreens = currentSlides
-      .map((slide, index) => ({ slide, index }))
-      .filter(({ slide }) => slideNeedsScreenshot(state.device, slide) && !slide.screenshot);
-    const reusedBackScreens = currentSlides
-      .map((slide, index) => ({ slide, index }))
-      .filter(
-        ({ slide }) =>
-          state.device !== "feature-graphic" &&
-          slide.layout === "two-devices" &&
-          slide.screenshot &&
-          !slide.screenshotSecondary,
-      );
-    if (missingScreens.length > 0 || reusedBackScreens.length > 0) {
-      const details = [
-        missingScreens.length
-          ? `${missingScreens.length} screen${missingScreens.length === 1 ? "" : "s"} will export with an empty device.`
-          : null,
-        reusedBackScreens.length
-          ? `${reusedBackScreens.length} two-device screen${reusedBackScreens.length === 1 ? "" : "s"} will reuse the primary screenshot in back.`
-          : null,
-      ].filter(Boolean);
-      toast.warning("Export includes placeholder screenshots", {
-        description: details.join(" "),
-        duration: 7000,
-      });
-    }
-
-    // Make sure custom fonts are loaded before snapshot so typography in PNG
-    // matches what's on screen.
-    if (typeof document !== "undefined" && document.fonts && document.fonts.ready) {
-      try {
-        await document.fonts.ready;
-      } catch {
-        /* ignore */
+    if (exportLock.current) return;
+    exportLock.current = true;
+    setExporting("Checking…");
+    let step = "Inputs";
+    try {
+      const { device, orientation, locales } = state;
+      const sizes = getExportSizes(device, orientation);
+      if (!sizes.length) throw new Error("No matching store sizes.");
+      const required = exportInputs(device, currentSlides, locales, state.appIcon);
+      await preloadImages(required, { retryFailed: true });
+      const missing = required.filter(path => !img(path));
+      if (missing.length) {
+        throw new Error("Missing or unreadable image: " + missing[0].slice(0, 120));
       }
-    }
+      await Promise.all(required.map(async path => {
+        const image = new Image();
+        image.src = img(path);
+        await decodeImage(image);
+      }));
+      const { cW, cH } = getCanvas(device, orientation);
+      const platform = detectPlatform(device);
+      const zip = new JSZip();
+      const total = sizes.length * locales.length * currentSlides.length;
+      let count = 0;
 
-    const { cW, cH } = getCanvas(state.device, state.orientation);
-    const platform = detectPlatform(state.device);
-    const zip = new JSZip();
-    const totalUnits = sizes.length * locales.length * currentSlides.length;
-    let unit = 0;
-    let okCount = 0;
-    let failed = 0;
-    const errors: string[] = [];
-
-    for (const locale of locales) {
-      setExportLocaleOverride(locale);
-      await waitForPaint();
-
-      for (const size of sizes) {
-        for (let i = 0; i < currentSlides.length; i++) {
-          const slide = currentSlides[i];
-          unit += 1;
-          setExporting(`${unit}/${totalUnits}`);
-          setExportSlideIndex(i);
-          await waitForPaint();
-          const el = exportRef.current;
-          if (!el) {
-            failed += 1;
-            errors.push(`${locale} ${size.w}×${size.h} screen ${i + 1}: render target missing`);
-            continue;
-          }
-          try {
-            const dataUrl = await captureSlide(el, cW, cH, size.w, size.h);
-            const base64 = dataUrl.split(",")[1] || "";
-            const filename = `${String(i + 1).padStart(2, "0")}-${slide.layout}.png`;
-            const path = `${platform}/${state.device}/${size.w}x${size.h}/${locale}/${filename}`;
-            zip.file(path, base64, { base64: true });
-            okCount += 1;
-          } catch (e) {
-            failed += 1;
-            const msg = e instanceof Error ? e.message : String(e);
-            errors.push(`${locale} ${size.w}×${size.h} screen ${i + 1}: ${msg}`);
-            console.error("Export failed", { slideId: slide.id, locale, size }, e);
+      for (const locale of locales) {
+        for (const size of sizes) {
+          for (const [i, slide] of currentSlides.entries()) {
+            step = locale + " " + size.w + "×" + size.h + " screen " + (i + 1);
+            flushSync(() => {
+              setExportLocaleOverride(locale);
+              setExportSlideIndex(i);
+              setExporting((count + 1) + "/" + total);
+            });
+            await waitForPaint();
+            const el = exportRef.current;
+            if (!el || el.dataset.capture !== locale + "/" + i) {
+              throw new Error("The requested slide did not finish rendering.");
+            }
+            await document.fonts.ready;
+            await Promise.all(Array.from(el.querySelectorAll("img"), decodeImage));
+            const data = await captureSlide(el, cW, cH, size.w, size.h);
+            const png = await checkedPng(data, size.w, size.h);
+            const name = String(i + 1).padStart(2, "0") + "-" + slide.layout + ".png";
+            const path = [platform, device, size.w + "x" + size.h, locale, name].join("/");
+            if (zip.file(path)) throw new Error("Duplicate output name: " + name);
+            zip.file(path, png);
+            count += 1;
           }
         }
       }
-    }
-
-    setExportLocaleOverride(null);
-    setExporting(null);
-
-    if (okCount > 0) {
+      step = "Archive";
+      if (count !== total) throw new Error("The export is incomplete.");
+      const blob = await zip.generateAsync({ type: "blob" });
+      const url = URL.createObjectURL(blob);
       try {
-        const blob = await zip.generateAsync({ type: "blob" });
-        const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = `${slugify(state.appName)}-${platform}-${state.device}-${stamp()}.zip`;
+        a.download = [slugify(state.appName), platform, device, stamp()].join("-") + ".zip";
         a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 5000);
-      } catch (e) {
-        toast.error("Couldn't bundle export");
-        console.error(e);
-        return;
+      } finally {
+        setTimeout(() => URL.revokeObjectURL(url), 30000);
       }
-    }
-
-    const summary = `${locales.length} locale${locales.length === 1 ? "" : "s"} × ${sizes.length} size${sizes.length === 1 ? "" : "s"}`;
-    if (failed === 0) {
-      toast.success(`Exported ${okCount} PNGs (${summary})`);
-    } else if (okCount === 0) {
-      toast.error(`All ${failed} renders failed`, {
-        description: errors.slice(0, 3).join("\n"),
+      toast.success("Exported " + count + " verified PNGs");
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      toast.error("Export stopped. No partial ZIP was saved.", {
+        description: step + " · " + detail,
+        duration: 9000,
       });
-    } else {
-      toast.error(`${failed} of ${totalUnits} renders failed`, {
-        description: errors.slice(0, 3).join("\n"),
-      });
+    } finally {
+      setExportLocaleOverride(null);
+      setExportSlideIndex(0);
+      setExporting(null);
+      exportLock.current = false;
     }
   }
 
@@ -552,7 +507,7 @@ export function ScreenshotEditor() {
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-background">
-      <Toaster position="top-right" richColors closeButton />
+      <Toaster position="bottom-center" richColors closeButton />
       <Toolbar
         appName={state.appName}
         setAppName={(v) => setState((p) => ({ ...p, appName: v }))}
@@ -670,6 +625,7 @@ export function ScreenshotEditor() {
         {currentSlides.length > 0 && (
           <div
             ref={exportRef}
+            data-capture={(exportLocaleOverride ?? state.locale) + "/" + exportSlideIndex}
             style={{
               width: cW,
               height: cH,
@@ -714,11 +670,6 @@ function slugify(s: string) {
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/(^-|-$)/g, "") || "screenshots"
   );
-}
-
-function slideNeedsScreenshot(device: Device, slide: Slide) {
-  if (device === "feature-graphic") return false;
-  return slide.layout !== "no-device" && slide.layout !== "feature-graphic";
 }
 
 function stamp() {

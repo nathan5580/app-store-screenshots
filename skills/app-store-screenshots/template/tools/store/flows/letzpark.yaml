@@ -1,0 +1,4 @@
+appId: NathanWilcke.LuxembourgLiveParking
+---
+- runFlow: parking-to-detail.yaml
+- runFlow: parking-to-icons.yaml

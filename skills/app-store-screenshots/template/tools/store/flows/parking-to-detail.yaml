@@ -1,0 +1,35 @@
+appId: NathanWilcke.LuxembourgLiveParking
+---
+- extendedWaitUntil:
+    visible:
+      id: "parking.row..*"
+    timeout: 90000
+- waitForAnimationToEnd:
+    timeout: 3500
+- takeScreenshot: home
+- tapOn:
+    id: parking.openMap
+- extendedWaitUntil:
+    visible:
+      id: parking.closeMap
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4500
+- takeScreenshot: network
+- tapOn:
+    id: parking.closeMap
+- tapOn:
+    id: parking.ride
+- extendedWaitUntil:
+    visible: ".*Héienhaff.*"
+    timeout: 50000
+- takeScreenshot: ride
+- tapOn:
+    text: ".*Héienhaff.*"
+- extendedWaitUntil:
+    visible:
+      id: openElo
+    timeout: 50000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: detail

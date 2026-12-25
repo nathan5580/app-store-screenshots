@@ -1,0 +1,13 @@
+appId: NathanWilcke.LuxembourgLiveParking
+---
+- tapOn:
+    id: parking.closeDetail
+- tapOn:
+    id: parking.live
+- tapOn:
+    id: parking.settings
+- tapOn:
+    id: openIcons
+- assertVisible:
+    id: appIcon.Signal
+- takeScreenshot: icons

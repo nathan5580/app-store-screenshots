@@ -1,4 +1,5 @@
 "use client";
+import { decodeImage } from "./export-checks";
 // Pre-loads images as base64 data URIs so html-to-image exports without
 // non-deterministic image fetch races. Always use img(path) in render.
 
@@ -7,15 +8,23 @@ const failed = new Set<string>();
 
 async function fetchAsDataUrl(path: string): Promise<string | null> {
   try {
-    const resp = await fetch(path);
+    const resp = await fetch(path, { signal: AbortSignal.timeout(20000) });
     if (!resp.ok) return null;
     const blob = await resp.blob();
-    return await new Promise<string>((resolve, reject) => {
+    if (!blob.size || blob.type.includes("text/html")) return null;
+    const value = await new Promise<string | null>((resolve, reject) => {
       const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result as string);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onabort = () => resolve(null);
       reader.onerror = reject;
       reader.readAsDataURL(blob);
     });
+    if (!value) return null;
+    // Do not poison the cache with a 200 response that is not an image.
+    const decoded = new Image();
+    decoded.src = value;
+    await decodeImage(decoded);
+    return value;
   } catch {
     return null;
   }
@@ -27,14 +36,14 @@ export async function preloadImages(
 ): Promise<void> {
   await Promise.all(
     paths
-      .filter(Boolean)
+      .filter(p => p && !p.startsWith("data:"))
       .filter((p) => !cache.has(p) && (options.retryFailed || !failed.has(p)))
       .map(async (p) => {
         const data = await fetchAsDataUrl(p);
         if (data) {
           cache.set(p, data);
           failed.delete(p);
-        } else {
+        } else if (!cache.has(p)) {
           failed.add(p);
         }
       }),

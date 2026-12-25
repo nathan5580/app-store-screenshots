@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import { NextResponse } from "next/server";
@@ -36,7 +37,13 @@ export async function POST(req: Request) {
   }
   try {
     const pretty = JSON.stringify(body, null, 2) + "\n";
-    await fs.writeFile(filePath(), pretty, "utf8");
+    const pending = filePath() + "." + randomUUID() + ".tmp";
+    try {
+      await fs.writeFile(pending, pretty, { encoding: "utf8", flag: "wx" });
+      await fs.rename(pending, filePath());
+    } finally {
+      await fs.rm(pending, { force: true });
+    }
     return NextResponse.json({ ok: true });
   } catch (e) {
     return NextResponse.json(

@@ -2,6 +2,10 @@
 
 A pre-built Next.js + ShadCN editor for generating App Store and Google Play screenshots. Scaffolded by the `app-store-screenshots` skill.
 
+## Native iPhone workflow
+
+Open the [Viaduc guide](tools/store/README.md) for the recorded Elo and Letz Park+ flows, device photography, multilingual posters, native App Previews and offline review. The editor also checks each PNG through its local Next.js server before offering an archive. Run `npm ci` for a locked install.
+
 ## Quick start
 
 ```bash

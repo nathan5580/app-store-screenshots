@@ -1,0 +1,26 @@
+appId: NathanWilcke.LuxembourgLiveParking
+---
+- runFlow: parking-to-detail.yaml
+- tapOn:
+    id: openElo
+- tapOn:
+    text: "Open|Ouvrir"
+    optional: true
+- extendedWaitUntil:
+    visible:
+      id: returnParking
+    timeout: 50000
+- waitForAnimationToEnd:
+    timeout: 3500
+- assertVisible: ".*Héienhaff.*"
+- takeScreenshot: departures
+- tapOn:
+    id: returnParking
+- extendedWaitUntil:
+    visible:
+      id: openElo
+    timeout: 50000
+- waitForAnimationToEnd:
+    timeout: 3000
+- takeScreenshot: return
+- runFlow: parking-to-icons.yaml

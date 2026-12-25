@@ -6,6 +6,10 @@ A skill for AI coding agents that scaffolds a production-ready Next.js editor fo
 
 Example screenshots generated with this skill were accepted for [Bloom Coffee Shelf Recipe on the App Store](https://apps.apple.com/us/app/bloom-coffee-shelf-recipe/id6759914524).
 
+## Native iPhone workflow
+
+The [Viaduc workflow](skills/app-store-screenshots/template/tools/store/README.md) records two iOS apps, renders multilingual posters with device frames and checks full releases before publishing a local ZIP. It also builds an offline review page and a separate animated portfolio film. All capture, render and review commands run locally.
+
 ## What It Does
 
 - Builds a full screenshot editor instead of a static one-off page

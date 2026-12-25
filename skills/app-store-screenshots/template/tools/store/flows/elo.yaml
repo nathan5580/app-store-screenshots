@@ -1,0 +1,43 @@
+appId: lu.n8.elo
+---
+- extendedWaitUntil:
+    visible:
+      id: "openMap"
+    timeout: 80000
+- takeScreenshot: home
+- tapOn:
+    id: openMap
+- extendedWaitUntil:
+    visible:
+      id: mapList
+    timeout: 60000
+- waitForAnimationToEnd:
+    timeout: 4000
+- takeScreenshot: network
+- tapOn:
+    id: mode-bus
+- waitForAnimationToEnd:
+    timeout: 3500
+- takeScreenshot: bus
+- tapOn:
+    id: closeMap
+- tapOn:
+    id: "openLine-gtfs:000200423006[|]tram[|]stadion"
+- extendedWaitUntil:
+    visible:
+      id: expandStation
+    timeout: 30000
+- waitForAnimationToEnd:
+    timeout: 3500
+- takeScreenshot: board
+- tapOn: "Fermer"
+- tapOn:
+    id: openIcons
+- assertVisible:
+    id: appIcon.Signal
+- takeScreenshot: icons
+- tapOn:
+    id: closeIcons
+- assertVisible:
+    id: followDeparture
+- takeScreenshot: end

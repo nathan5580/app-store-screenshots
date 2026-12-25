@@ -1,0 +1,53 @@
+{
+  "decks": [
+    {
+      "app": "letzpark",
+      "folder": "LetzPark",
+      "locale": "fr-FR",
+      "report": "Pfr",
+      "capture": "parkFR"
+    },
+    {
+      "app": "letzpark",
+      "folder": "LetzPark",
+      "locale": "en-US",
+      "report": "Pen",
+      "capture": "parkEN"
+    },
+    {
+      "app": "letzpark",
+      "folder": "LetzPark",
+      "locale": "de-DE",
+      "report": "Pde",
+      "capture": "parkDE"
+    },
+    {
+      "app": "letzpark",
+      "folder": "LetzPark",
+      "locale": "pt-PT",
+      "report": "Ppt",
+      "capture": "parkPT"
+    },
+    {
+      "app": "elo",
+      "folder": "Elo",
+      "locale": "fr-FR",
+      "report": "Efr",
+      "capture": "eloFR"
+    }
+  ],
+  "previews": [
+    {
+      "folder": "LetzPark",
+      "locale": "fr-FR",
+      "report": "parkFilm",
+      "capture": "parkFR"
+    },
+    {
+      "folder": "Elo",
+      "locale": "fr-FR",
+      "report": "eloFilm",
+      "capture": "eloFR"
+    }
+  ]
+}
