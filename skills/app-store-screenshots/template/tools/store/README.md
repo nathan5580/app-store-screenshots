@@ -26,10 +26,10 @@ Open `../Edition/Studio.html` directly. Use a fresh output name for every run. D
 
 | File in Edition | Use |
 | --- | --- |
-| `AppStore/{LetzPark,Elo}/<locale>/` | Five 1320 × 2868 sRGB PNGs per locale without alpha. Letz Park+ has fr-FR, en-US, de-DE and pt-PT. Elo currently has fr-FR. |
+| `AppStore/{LetzPark,Elo}/<locale>/` | Five 1320 × 2868 sRGB PNGs per locale without alpha. Letz Park+ has fr-FR, en-US, de-DE and pt-PT. Elo has fr-FR, en-GB and de-DE. |
 | `AppStore/Apercus/` | Native screen recordings in French, H.264 High 4.0, 886 × 1920, 30 fps, progressive, target 11 Mbps, silent stereo AAC at 48 kHz. |
 | `AppStore/Controles/` and `Montage.json` | Local captions, source names, hashes, edit lengths and measurements. Keep for verification. |
-| `AppStore.zip` | The 25 PNGs and two native MP4s, read back with CRC verification. Extract and review before individual upload. |
+| `AppStore.zip` | The 35 PNGs and two native MP4s, read back with CRC verification. Extract and review before individual upload. |
 | `Web/` | First screen in a device frame at three WebP widths per locale. |
 | `Studio.html` | Offline review copies with language, icon, scale and playback controls. |
 | `Planche-film.jpg`, `Du-parking-au-tram.mp4` | Optional landscape storyboard and 29.5-second film. These contain device frames and animated scenery for the portfolio. |
@@ -58,6 +58,8 @@ capture_park --locale en-US --out "$CAP/parkEN"
 capture_park --locale de-DE --out "$CAP/parkDE"
 capture_park --locale pt-PT --out "$CAP/parkPT"
 npm run store:capture -- --app elo --sim "$UDID" --bundle "$ELO_APP" --locale fr-FR --out "$CAP/eloFR" --record
+npm run store:capture -- --app elo --sim "$UDID" --bundle "$ELO_APP" --locale en-GB --out "$CAP/eloEN"
+npm run store:capture -- --app elo --sim "$UDID" --bundle "$ELO_APP" --locale de-DE --out "$CAP/eloDE"
 capture_park --locale fr-FR --out "$CAP/linkFR" --companion "$ELO_APP" --record
 ```
 

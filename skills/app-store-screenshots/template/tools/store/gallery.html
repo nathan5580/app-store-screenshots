@@ -145,13 +145,16 @@ if(!choice.hidden)for(const button of all('[data-style]')){
 function display(){
   const item=data[current],park=current==='LetzPark';
   for(const btn of all('[data-app]')) btn.setAttribute('aria-pressed',String(btn.dataset.app===current));
+  const english=language.querySelector('option[value^="en-"]');
+  english.value=park?'en-US':'en-GB';
   for(const option of language.options)option.disabled=!item.decks[option.value];
-  language.value=park?region:'fr-FR';
+  const selected=region.startsWith('en-')?english.value:region;
+  language.value=item.decks[selected]?selected:'fr-FR';
   language.disabled=Object.keys(item.decks).length===1;
   images=item.decks[language.value];
   $('#title').textContent=park?'Letz Park+':'Elo';
   $('#subtitle').textContent=park?'Les places libres, le plan et la suite du trajet.':'L’heure de partir, la ligne et les prochains passages.';
-  $('#note').textContent=park?'Les disponibilités datent de la capture. La vidéo est en français.':'Les horaires de cet aperçu sont fictifs. L’app et la vidéo sont en français.';
+  $('#note').textContent=park?'Les disponibilités datent de la capture. La vidéo est en français.':'Les horaires de cet aperçu sont fictifs. La vidéo est en français.';
   $('time').textContent='0:'+String(item.duration).padStart(2,'0');
   posterList.replaceChildren();
   images.forEach((card,i)=>{

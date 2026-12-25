@@ -8,18 +8,18 @@ import { fileURLToPath } from "node:url";
 import { setTimeout as delay } from "node:timers/promises";
 import { parseArgs } from "node:util";
 import { inspectCapture } from "./frames.mjs";
+import { deckFor } from "./decks.mjs";
 
 const {values: opts} = parseArgs({options:{
   app:{type:"string"}, bundle:{type:"string"}, out:{type:"string"}, companion:{type:"string"},
   locale:{type:"string",default:"fr-FR"}, sim:{type:"string"}, record:{type:"boolean"}
 }});
 const ids = {elo:"lu.n8.elo",letzpark:"NathanWilcke.LuxembourgLiveParking"};
-const languages={"fr-FR":"Français","de-DE":"Deutsch","en-US":"English","pt-PT":"Português"};
+const languages={"fr-FR":"Français","de-DE":"Deutsch","en-US":"English","en-GB":"English","pt-PT":"Português"};
 const id = ids[opts.app], lang = languages[opts.locale];
 if (!Object.hasOwn(ids,opts.app) || !opts.bundle || !opts.sim || !opts.out || !Object.hasOwn(languages,opts.locale))
   throw Error("Use --app elo|letzpark --bundle PATH.app --sim UDID --locale fr-FR --out NEW_FOLDER [--record]");
-if (opts.app === "elo" && opts.locale !== "fr-FR")
-  throw Error("Elo's current interface is French. Capture fr-FR.");
+deckFor(opts.app, opts.locale); // Fail before touching the simulator if copy is missing.
 const sim = opts.sim, bundle=resolve(opts.bundle), out=resolve(opts.out);
 const run=(bin,args,timeout=180000)=>execFileSync(bin,args,{encoding:"utf8",timeout,maxBuffer:16000000}).trim();
 const ctl=(...args)=>run("xcrun",["simctl",...args]);
@@ -44,7 +44,7 @@ const expected=opts.app==="elo"?["home","network","bus","board","icons","night"]
 if(transfer) expected.push("departures","return");
 const previous=ctl("ui",sim,"appearance").toLowerCase().includes("dark")?"dark":"light";
 const args=["-AppleLanguages","("+opts.locale.split("-")[0]+")","-AppleLocale",opts.locale.replace("-","_")];
-if(opts.app==="elo") args.push("--design-fixture");
+if(opts.app==="elo") args.push("--design-fixture","--design-state","scheduled");
 else args.push("-hasCompletedOnboarding","YES","-uiTestHideTips","-selectedLanguage",lang,"-showETA","NO","-parkingFilterOption","Live");
 async function runMaestro(){
   const env={...process.env,MAESTRO_CLI_NO_ANALYTICS:"1",MAESTRO_DRIVER_STARTUP_TIMEOUT:process.env.MAESTRO_DRIVER_STARTUP_TIMEOUT||"420000"};
@@ -81,7 +81,7 @@ try {
       "--batteryState","discharging","--batteryLevel","100");
   if(transfer) {
     ctl("install",sim,resolve(opts.companion));
-    console.log(ctl("launch",sim,ids.elo,"-AppleLanguages","(fr)","-AppleLocale","fr_LU","--design-fixture"));
+    console.log(ctl("launch",sim,ids.elo,"-AppleLanguages","(fr)","-AppleLocale","fr_LU","--design-fixture","--design-state","scheduled"));
     await delay(3500);
   }
   console.log(ctl("launch",sim,id,...args));

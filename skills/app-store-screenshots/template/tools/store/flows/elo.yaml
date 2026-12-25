@@ -30,7 +30,8 @@ appId: lu.n8.elo
 - waitForAnimationToEnd:
     timeout: 3500
 - takeScreenshot: board
-- tapOn: "Fermer"
+- tapOn:
+    id: closeBoard
 - tapOn:
     id: openIcons
 - assertVisible:

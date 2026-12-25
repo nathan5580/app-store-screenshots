@@ -34,6 +34,20 @@
       "locale": "fr-FR",
       "report": "Efr",
       "capture": "eloFR"
+    },
+    {
+      "app": "elo",
+      "folder": "Elo",
+      "locale": "en-GB",
+      "report": "Een",
+      "capture": "eloEN"
+    },
+    {
+      "app": "elo",
+      "folder": "Elo",
+      "locale": "de-DE",
+      "report": "Ede",
+      "capture": "eloDE"
     }
   ],
   "previews": [

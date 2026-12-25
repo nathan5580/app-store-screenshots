@@ -22,7 +22,7 @@ const screen=async()=>{
   return sharp(svg).removeAlpha().png().toBuffer();
 };
 test("five captions per locale with explicit order, copy and colours",()=>{
-  for(const [app,locale] of [["elo","fr-FR"],...["fr-FR","en-US","pt-PT","de-DE"].map(l=>["letzpark",l])]){
+  for(const [app,locale] of [...["fr-FR","en-GB","de-DE"].map(l=>["elo",l]),...["fr-FR","en-US","pt-PT","de-DE"].map(l=>["letzpark",l])]){
     const deck=deckFor(app,locale);
     assert.deepEqual(deck.screens.map(s=>s[0]),app==="elo"?["home","network","board","night","icons"]:["home","network","ride","detail","icons"]);
     for(const [,tone,title,subtitle] of deck.screens){
@@ -31,7 +31,7 @@ test("five captions per locale with explicit order, copy and colours",()=>{
       assert.ok(subtitle.length>5);
     }
   }
-  assert.throws(()=>deckFor("elo","de-DE"),/No caption/);
+  assert.throws(()=>deckFor("elo","pt-PT"),/No caption/);
   assert.throws(()=>deckFor("__proto__","fr-FR"),/Unknown/);
   assert.throws(()=>deckFor("letzpark","constructor"),/No caption/);
 });
